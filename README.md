@@ -23,7 +23,8 @@ One device per speaker, with:
 
 The speaker **can't wake itself remotely**: its Bluetooth radio is off along with it. Turn it on
 by hand, and Home Assistant shows it as on within seconds. If you have something that can press its
-power button for you, set it as the **turn-on action** (see [Options](#options)).
+power button for you, set it as the **turn-on action** (see [Options](#options)), or
+[build one into the speaker](#how-to-transform-your-speaker).
 
 ## Supported speakers
 
@@ -77,6 +78,24 @@ nothing changes until you set them.
   another way, pick that sensor here and the speaker's device gets a **Battery** sensor that
   follows it. It keeps its value while the speaker is off.
 
+## How to transform your speaker
+
+The two options above can be filled by a small ESP32 built **inside** the speaker, powered from its
+battery and wired across its power button:
+
+- It sleeps, wakes every 25 s to check an MQTT broker for a power-on request left by a Home
+  Assistant script, and taps the power button when there's a fresh one. Set that script as the
+  **turn-on action**: the media player's power button then turns the speaker on within ~30 s.
+- It measures the battery and publishes it over MQTT. Set the resulting sensor as the **battery
+  sensor**: the speaker's device shows its battery level, even while it's off.
+- While the speaker is on, it stays awake as an ESPHome Bluetooth proxy right next to it.
+
+It never presses while the speaker is on, and a request older than 2 minutes never fires.
+
+[docs/TRANSFORM-YOUR-SPEAKER.md](docs/TRANSFORM-YOUR-SPEAKER.md) has the whole build: parts,
+measurements inside the speaker, wiring, the ESPHome firmware, and the Home Assistant script and
+sensors. It means opening the speaker and soldering, at your own risk.
+
 ## How the connection is shared
 
 The speaker takes **a single Bluetooth connection at a time**. While Home Assistant is connected,
@@ -98,7 +117,8 @@ Commands sent from Home Assistant while the app is connected fail with a clear e
 
 ## Limitations
 
-- No power on (see above).
+- No power on by itself (see above): it needs a turn-on action, such as
+  [the ESP32 build](#how-to-transform-your-speaker).
 - No custom EQ, XLR inputs, TeamUp, knob volume limits or boot settings yet.
 - No Siri volume control through HomeKit Bridge yet: HomeKit has no speaker volume control for
   media players.
