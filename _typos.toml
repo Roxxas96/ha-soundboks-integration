@@ -2,3 +2,5 @@
 [default.extend-words]
 # Home Assistant core object, passed to every integration function
 hass = "hass"
+# The MQTT broker
+Mosquitto = "Mosquitto"
